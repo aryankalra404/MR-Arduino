@@ -1,0 +1,5 @@
+export function LeaderboardRow({ rank, entry }: { rank: number; entry: readonly [string, string, string] }) {
+  const [name, xp, badge] = entry;
+  const colors = ["bg-accent text-black", "bg-slate-300 text-black", "bg-amber-700 text-white", "bg-[#27303a] text-white"];
+  return <div className={`grid grid-cols-[42px_1fr_auto] items-center gap-3 border-b border-white/7 px-4 py-4 sm:grid-cols-[58px_1fr_130px_120px] ${name === "You" ? "bg-accent/10" : ""}`}><span className={`grid h-7 w-7 place-items-center rounded-lg text-xs font-bold ${colors[Math.min(rank - 1, 3)]}`}>{rank}</span><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-teal-300 to-blue-600 text-xs font-bold text-black">{name === "You" ? "YO" : name.split(" ").map(n => n[0]).join("")}</span><span className="font-semibold">{name}</span></div><span className="hidden rounded-md bg-white/6 px-2 py-1 text-center text-xs text-white/60 sm:block">{badge}</span><span className="mono text-sm font-medium text-accent">{xp}</span></div>;
+}

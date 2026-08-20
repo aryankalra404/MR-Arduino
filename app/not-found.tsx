@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound() { return <main className="grid min-h-screen place-items-center bg-[#0b0d10] p-6 text-center"><div><p className="mono text-sm text-accent">404 · SIGNAL LOST</p><h1 className="mt-3 text-5xl font-extrabold">This circuit is offline.</h1><Link href="/levels" className="mt-7 inline-block rounded-xl bg-accent px-5 py-3 font-bold text-black">Back to levels</Link></div></main>; }

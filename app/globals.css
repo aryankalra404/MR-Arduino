@@ -1,0 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent-rgb: 250 183 30;
+  --ink: #0b0d10;
+  --panel: #15191f;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--ink); color: #f7f7f4; font-family: "Manrope", sans-serif; }
+
+/* Keep the canvas intentionally quiet; circuit visuals will live inside the product panels. */
+.circuit-lines { background: transparent; }
+.mono { font-family: "DM Mono", monospace; }
+
+@layer utilities {
+  .surface { @apply border border-white/10 bg-white/[0.035] backdrop-blur-sm; }
+}
