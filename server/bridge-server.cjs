@@ -71,14 +71,16 @@ function runSimulation(sessionId) {
   if (!wiring.ok) return io.to(sessionId).emit("circuit:result", wiring);
   io.to(sessionId).emit("code:result", { ok: true, message: "Code accepted for simulation." });
   io.to(sessionId).emit("circuit:result", wiring);
-  let elapsed = 0;
-  program.instructions.forEach((instruction) => {
-    const timer = setTimeout(() => io.to(sessionId).emit("simulation:led", { componentId: wiring.componentId, on: instruction.value }), elapsed);
-    session.timers.push(timer);
-    elapsed += instruction.wait;
-  });
-  const completion = setTimeout(() => io.to(sessionId).emit("simulation:complete", { ok: true, message: "Simulation complete." }), elapsed);
-  session.timers.push(completion);
+  // Arduino's loop() runs forever. Keep only one pending timer so a new Run
+  // cleanly replaces the previous simulation without accumulating timers.
+  const runInstruction = (index) => {
+    const instruction = program.instructions[index];
+    io.to(sessionId).emit("simulation:led", { componentId: wiring.componentId, on: instruction.value });
+    const nextIndex = (index + 1) % program.instructions.length;
+    const timer = setTimeout(() => runInstruction(nextIndex), instruction.wait);
+    session.timers = [timer];
+  };
+  runInstruction(0);
 }
 
 io.on("connection", (socket) => {
