@@ -1,0 +1,18 @@
+"use client";
+
+import { useState } from "react";
+import { Code2, Headset, Lightbulb, MonitorPlay } from "lucide-react";
+import { ArduinoWorkspace } from "@/components/ArduinoWorkspace";
+import { LessonGuide } from "@/components/LessonGuide";
+import type { Lesson } from "@/lib/curriculum";
+
+type Phase = "learn" | "ide";
+
+export function LevelFlow({ level, lesson }: { level: { id: string; title: string; description: string }; lesson: Lesson }) {
+  const [phase, setPhase] = useState<Phase>("learn");
+  const steps = [{ id: "learn", label: "Learn", icon: MonitorPlay }, { id: "ide", label: "Code, build & run", icon: Headset }];
+  return <>
+    <div className="border-b border-white/10 bg-[#151b23] px-5 py-4 sm:px-7"><div className="mx-auto flex max-w-5xl items-center gap-2">{steps.map((item, index) => { const active = item.id === phase; const done = steps.findIndex((step) => step.id === phase) > index; const Icon = item.icon; return <div key={item.id} className="flex items-center gap-2"><div className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-bold ${active ? "bg-accent/15 text-accent" : done ? "text-emerald-300" : "text-white/30"}`}><Icon size={15} />{done ? "Done" : item.label}</div>{index < steps.length - 1 && <span className="h-px w-5 bg-white/12 sm:w-10" />}</div>; })}</div></div>
+    {phase === "learn" ? <div className="relative min-h-[calc(100vh-146px)] overflow-hidden bg-[#0d1218] px-5 py-12 sm:px-8 sm:py-16"><div className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_50%_-10%,rgba(250,183,30,.17),transparent_34%)]" /><div className="relative mx-auto mb-12 max-w-5xl text-center"><p className="mono inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-4 py-2 text-xs font-bold tracking-wider text-accent"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />MISSION BRIEFING</p><h1 className="mt-6 text-4xl font-extrabold tracking-[-.045em] sm:text-6xl">{level.title}</h1><p className="mx-auto mt-5 max-w-xl text-base leading-7 text-white/60 sm:text-lg">{level.description}</p></div><LessonGuide lesson={lesson} onOpenIde={() => setPhase("ide")} /></div> : <div className="grid min-h-[calc(100vh-146px)] lg:grid-cols-[minmax(300px,.72fr)_minmax(560px,1.28fr)]"><aside className="border-b border-white/10 bg-[#151b23] p-5 sm:p-7 lg:border-b-0 lg:border-r"><p className="mono text-xs font-bold uppercase tracking-wider text-accent">Mission workspace</p><h2 className="mt-3 text-2xl font-extrabold">Code it. Build it. Run it live.</h2><p className="mt-3 leading-7 text-white/65">Write your sketch, build the matching circuit in Meta Quest, then connect Quest from the IDE and run the complete simulation.</p><div className="mt-7 rounded-xl border border-white/10 bg-black/15 p-4 text-sm text-white/65"><Lightbulb size={16} className="mb-2 text-accent" />{lesson.makerTip}</div><div className="mt-7"><p className="mono text-[11px] font-bold tracking-wider text-accent">QUEST BUILD</p><ol className="mt-4 space-y-3">{lesson.vrSteps.map((item, index) => <li key={item} className="flex gap-3 text-sm leading-6 text-white/75"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-black text-black">{index + 1}</span>{item}</li>)}</ol></div><button onClick={() => setPhase("learn")} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-white/55 transition hover:text-white"><Code2 size={15} />Review concepts</button></aside><div id="code-workspace"><ArduinoWorkspace levelId={level.id} /></div></div>}
+  </>;
+}

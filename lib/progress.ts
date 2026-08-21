@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
 
 export type ProgressState = {
   completedLevelIds: string[];
@@ -11,9 +11,6 @@ const storageKey = "circuitquest:progress:v1";
 const progressEvent = "circuitquest:progress-updated";
 const defaultProgress: ProgressState = { completedLevelIds: [], xp: 0 };
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const supabase = url && anonKey ? createClient(url, anonKey) : null;
 
 export function getProgress(): ProgressState {
   if (typeof window === "undefined") return defaultProgress;
@@ -49,24 +46,21 @@ export async function completeLevel(levelId: string, xp: number) {
   if (!supabase) return progress;
   try {
     const { data: auth } = await supabase.auth.getUser();
-    const user = auth.user ?? (await supabase.auth.signInAnonymously()).data.user;
+    const user = auth.user;
     if (!user) return progress;
-    await supabase.from("level_progress").upsert(
-      { user_id: user.id, level_id: levelId, completed_at: new Date().toISOString(), xp_earned: xp },
-      { onConflict: "user_id,level_id" },
-    );
+    await supabase.rpc("complete_level", { p_level_id: levelId, p_xp: xp });
   } catch {
     // The local result is intentionally retained for unreliable hackathon Wi-Fi.
   }
   return progress;
 }
 
-/** Restores progress saved for this browser's anonymous Supabase user. */
+/** Restores progress saved for the signed-in maker. */
 export async function syncProgressFromCloud() {
   if (!supabase) return getProgress();
   try {
     const { data: auth } = await supabase.auth.getUser();
-    const user = auth.user ?? (await supabase.auth.signInAnonymously()).data.user;
+    const user = auth.user;
     if (!user) return getProgress();
     const { data, error } = await supabase
       .from("level_progress")

@@ -7,17 +7,19 @@ import { CheckCircle2, CircleAlert, Play, Send, Terminal, Wifi } from "lucide-re
 import { completeLevel } from "@/lib/progress";
 import { levels } from "@/lib/mockData";
 
-const starterCode = `// Make the onboard LED blink once per second
+const starterCode = `// Goal: make the onboard LED blink once per second.
+// Tip: use digitalWrite(LED_BUILTIN, HIGH) and delay(1000).
 
 void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
 }
 
 void loop() {
-  digitalWrite(LED_BUILTIN, HIGH);
-  delay(1000);
-  digitalWrite(LED_BUILTIN, LOW);
-  delay(1000);
+  // 1. Turn the LED on
+
+  // 2. Wait one second
+
+  // 3. Turn the LED off, then wait one second
 }`;
 
 type Result = { kind: "idle" | "success" | "error"; message: string };
@@ -109,8 +111,8 @@ export function ArduinoWorkspace({ levelId }: { levelId: string }) {
 
   return <section className="flex min-w-0 flex-col bg-[#0e1319]">
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#171e27] px-4 py-3"><div className="flex items-center gap-3"><span className="mono rounded bg-white/8 px-2.5 py-1.5 text-xs font-medium text-accent">Arduino C++</span><span className="mono hidden text-xs text-white/35 sm:block">main.ino</span></div><div className="flex items-center gap-2"><span className={`hidden h-2 w-2 rounded-full sm:block ${connected ? "bg-emerald-400" : "bg-white/25"}`} /><span className="text-xs text-white/35">{connected ? "VR bridge connected" : "Autosaved"}</span></div></div>
-    <div className="flex flex-wrap items-center gap-2 border-b border-white/10 bg-black/15 px-4 py-2"><Wifi size={14} className={connected ? "text-emerald-400" : "text-white/35"} /><input aria-label="Bridge URL" value={bridgeUrl} onChange={(event) => setBridgeUrl(event.target.value)} className="mono w-44 rounded-md border border-white/10 bg-white/[.04] px-2 py-1 text-xs text-white/70 outline-none focus:border-accent/60" /><input aria-label="VR session code" value={sessionId} onChange={(event) => setSessionId(event.target.value)} className="mono w-28 rounded-md border border-white/10 bg-white/[.04] px-2 py-1 text-xs text-white/70 outline-none focus:border-accent/60" /><button onClick={connectBridge} className="rounded-md bg-white/10 px-3 py-1 text-xs font-bold hover:bg-white/15">{connected ? "Reconnect" : "Connect VR"}</button>{connected && <span className={`ml-auto text-xs font-semibold ${vrLedOn ? "text-accent" : "text-white/35"}`}>VR LED {vrLedOn ? "ON" : "OFF"}</span>}</div>
+    <div className="flex flex-wrap items-center gap-2 border-b border-white/10 bg-black/15 px-4 py-2"><Wifi size={14} className={connected ? "text-emerald-400" : "text-white/35"} /><input aria-label="Bridge URL" value={bridgeUrl} onChange={(event) => setBridgeUrl(event.target.value)} className="mono w-44 rounded-md border border-white/[.14] bg-white/[.04] px-2 py-1 text-xs text-white/70 outline-none focus:border-accent/60" /><input aria-label="VR session code" value={sessionId} onChange={(event) => setSessionId(event.target.value)} className="mono w-28 rounded-md border border-white/[.14] bg-white/[.04] px-2 py-1 text-xs text-white/70 outline-none focus:border-accent/60" /><button onClick={connectBridge} className="rounded-md bg-white/10 px-3 py-1 text-xs font-bold hover:bg-white/15">{connected ? "Reconnect VR" : "Connect VR"}</button>{connected && <span className={`ml-auto text-xs font-semibold ${vrLedOn ? "text-accent" : "text-white/35"}`}>VR LED {vrLedOn ? "ON" : "OFF"}</span>}</div>
     <div className="relative min-h-[410px] flex-1 overflow-auto bg-[#10161d] py-5"><pre aria-hidden className="mono pointer-events-none absolute left-0 top-5 select-none border-r border-white/5 px-4 text-right text-sm leading-7 text-white/20">{lineNumbers}</pre><textarea aria-label="Arduino code editor" spellCheck={false} value={code} onChange={(event) => updateCode(event.target.value)} className="mono min-h-[410px] w-full min-w-[600px] resize-none border-0 bg-transparent py-0 pl-[58px] pr-6 text-sm leading-7 text-white/80 outline-none placeholder:text-white/25" /></div>
-    <div className="grid border-t border-white/10 bg-[#151c24] sm:grid-cols-[1fr_auto]"><div className="border-b border-white/10 p-4 sm:border-b-0 sm:border-r"><div className="mb-3 flex items-center gap-2 text-sm font-bold"><Terminal size={16} className="text-accent" />Test cases <span className="ml-auto mono text-xs font-normal text-white/35">{result.kind === "success" ? "1 / 1 passed" : "0 / 1 passed"}</span></div><div className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-xs ${result.kind === "success" ? "bg-emerald-400/10 text-emerald-300" : result.kind === "error" ? "bg-red-400/10 text-red-200" : "bg-black/20 text-white/60"}`}><span className="flex items-center gap-2">{result.kind === "success" ? <CheckCircle2 size={15} /> : result.kind === "error" ? <CircleAlert size={15} /> : null}{result.message}</span></div></div><div className="flex items-center gap-2 p-4"><button onClick={verify} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-bold text-white/80 transition hover:bg-white/8"><Play size={15} fill="currentColor" />Run</button><button onClick={verify} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-extrabold text-[#17120a] transition hover:bg-[#ffd15b]"><Send size={15} />Submit</button></div></div>
+    <div className="grid border-t border-white/10 bg-[#151c24] sm:grid-cols-[1fr_auto]"><div className="border-b border-white/10 p-4 sm:border-b-0 sm:border-r"><div className="mb-3 flex items-center gap-2 text-sm font-bold"><Terminal size={16} className="text-accent" />Live validation <span className="ml-auto mono text-xs font-normal text-white/35">{result.kind === "success" ? "1 / 1 passed" : "0 / 1 passed"}</span></div><div className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-xs ${result.kind === "success" ? "bg-emerald-400/10 text-emerald-300" : result.kind === "error" ? "bg-red-400/10 text-red-200" : "bg-black/20 text-white/60"}`}><span className="flex items-center gap-2">{result.kind === "success" ? <CheckCircle2 size={15} /> : result.kind === "error" ? <CircleAlert size={15} /> : null}{result.message}</span></div></div><div className="flex items-center gap-2 p-4"><button onClick={verify} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-bold text-white/80 transition hover:bg-white/8"><Play size={15} fill="currentColor" />Run</button><button onClick={verify} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-extrabold text-[#17120a] transition hover:bg-[#ffd15b]"><Send size={15} />Submit live</button></div></div>
   </section>;
 }
