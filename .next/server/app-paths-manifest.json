@@ -1,7 +1,7 @@
 {
-  "/levels/page": "app/levels/page.js",
   "/page": "app/page.js",
+  "/levels/page": "app/levels/page.js",
+  "/profile/page": "app/profile/page.js",
   "/levels/[id]/page": "app/levels/[id]/page.js",
-  "/leaderboard/page": "app/leaderboard/page.js",
-  "/profile/page": "app/profile/page.js"
+  "/leaderboard/page": "app/leaderboard/page.js"
 }

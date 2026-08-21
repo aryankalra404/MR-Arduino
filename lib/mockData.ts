@@ -10,7 +10,7 @@ export type Level = {
 };
 
 export const levels: Level[] = [
-  { id: "blink", title: "First Light", description: "Your first conversation with an Arduino.", objective: "Make the onboard LED blink in a steady rhythm.", difficulty: "Rookie", xp: 100, locked: false, completed: true },
+  { id: "blink", title: "First Light", description: "Your first conversation with an Arduino.", objective: "Make the onboard LED blink in a steady rhythm.", difficulty: "Rookie", xp: 100, locked: false },
   { id: "traffic", title: "Traffic Tamer", description: "Turn a set of LEDs into a tiny traffic system.", objective: "Sequence three LEDs like a real intersection.", difficulty: "Rookie", xp: 150, locked: false },
   { id: "sensor", title: "Sense & Respond", description: "Read the world through a photoresistor.", objective: "Light an LED when the room gets dark.", difficulty: "Builder", xp: 250, locked: false },
   { id: "servo", title: "Servo Sidekick", description: "Bring your code into motion.", objective: "Sweep a servo based on a sensor value.", difficulty: "Builder", xp: 300, locked: true },

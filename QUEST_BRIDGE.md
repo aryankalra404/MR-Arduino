@@ -2,6 +2,8 @@
 
 Run `pnpm bridge` on the laptop, then have both the browser and Quest app join the same session (for example, `demo-room`) over Wi-Fi.
 
+For the Level 1 clear sequence, open `/levels/blink`, connect the browser and Quest to the same session, finish the LED wiring in VR, then press **Run**. The browser advances to Level 2 only after this bridge accepts both the Arduino blink program and the VR circuit.
+
 In Quest, use the laptop's LAN address, for example `http://192.168.1.5:3001`. Do not use `localhost` on the headset: that points to the Quest itself.
 
 ## Quest → bridge

@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert, Play, Send, Terminal, Wifi } from "lucide-react";
+import { completeLevel } from "@/lib/progress";
+import { levels } from "@/lib/mockData";
 
 const starterCode = `// Make the onboard LED blink once per second
 
@@ -20,6 +23,7 @@ void loop() {
 type Result = { kind: "idle" | "success" | "error"; message: string };
 
 export function ArduinoWorkspace({ levelId }: { levelId: string }) {
+  const router = useRouter();
   const storageKey = `circuitquest:${levelId}:code`;
   const [code, setCode] = useState(starterCode);
   const [result, setResult] = useState<Result>({ kind: "idle", message: "Write code, then run the test." });
@@ -27,6 +31,9 @@ export function ArduinoWorkspace({ levelId }: { levelId: string }) {
   const [sessionId, setSessionId] = useState("demo-room");
   const [connected, setConnected] = useState(false);
   const [vrLedOn, setVrLedOn] = useState(false);
+  const [codeAccepted, setCodeAccepted] = useState(false);
+  const [circuitAccepted, setCircuitAccepted] = useState(false);
+  const [isCompleting, setIsCompleting] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const lineNumbers = useMemo(() => code.split("\n").map((_, i) => i + 1).join("\n"), [code]);
 
@@ -48,11 +55,28 @@ export function ArduinoWorkspace({ levelId }: { levelId: string }) {
     });
     socket.on("disconnect", () => setConnected(false));
     socket.on("connect_error", () => { setConnected(false); setResult({ kind: "error", message: "Could not reach the bridge. Start pnpm bridge first." }); });
-    socket.on("code:result", (message: { ok: boolean; message: string }) => setResult({ kind: message.ok ? "success" : "error", message: message.message }));
-    socket.on("circuit:result", (message: { ok: boolean; message: string }) => setResult({ kind: message.ok ? "success" : "error", message: message.message }));
+    socket.on("code:result", (message: { ok: boolean; message: string }) => {
+      setCodeAccepted(message.ok);
+      setResult({ kind: message.ok ? "success" : "error", message: message.message });
+    });
+    socket.on("circuit:result", (message: { ok: boolean; message: string }) => {
+      setCircuitAccepted(message.ok);
+      setResult({ kind: message.ok ? "success" : "error", message: message.message });
+    });
     socket.on("simulation:led", (event: { on: boolean }) => setVrLedOn(event.on));
     socket.on("simulation:complete", () => setResult({ kind: "success", message: "Simulation sent to Quest." }));
   }
+
+  useEffect(() => {
+    if (!codeAccepted || !circuitAccepted || isCompleting || levelId !== "blink") return;
+    const level = levels.find((item) => item.id === levelId);
+    if (!level) return;
+    setIsCompleting(true);
+    void completeLevel(levelId, level.xp).then(() => {
+      setResult({ kind: "success", message: "First Light cleared! Level 2 is now unlocked." });
+      window.setTimeout(() => router.push("/levels/traffic"), 1200);
+    });
+  }, [circuitAccepted, codeAccepted, isCompleting, levelId, router]);
 
   function updateCode(value: string) {
     setCode(value);
@@ -63,6 +87,8 @@ export function ArduinoWorkspace({ levelId }: { levelId: string }) {
 
   function verify() {
     if (connected) {
+      setCodeAccepted(false);
+      setCircuitAccepted(false);
       socketRef.current?.emit("code:update", { sessionId, code });
       socketRef.current?.emit("simulation:run", { sessionId });
       setResult({ kind: "idle", message: "Checking your code and VR wiring…" });
